@@ -103,3 +103,5 @@ footer.site{background:var(--sea-deep);color:#b9cfdc;padding:28px 0;font-size:.9
 .join .cta{margin-top:18px}
 footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 footer.site a{color:var(--sun);font-weight:600}
+.join .icon{display:block;width:48px;height:48px;margin-bottom:12px}
+.join>.wrap>h2{font-size:1.9rem}
