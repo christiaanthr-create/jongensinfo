@@ -95,3 +95,11 @@ footer.site{background:var(--sea-deep);color:#b9cfdc;padding:28px 0;font-size:.9
 .page-head{background-image:var(--fish);background-size:480px 300px}
 .verse{background-image:var(--fish);background-size:480px 300px}
 .water-body{background-image:var(--fish),linear-gradient(180deg,var(--sea) 0%,var(--sea-deep) 100%);background-size:480px 300px,auto}
+.join{padding-top:8px}
+.join>.wrap>h2{font-size:1.7rem;margin-bottom:6px}
+.join>.wrap>p{margin:0 0 22px;color:var(--muted)}
+.join .panel h3{font-size:1.25rem;margin-bottom:6px}
+.join .panel p{margin:0}
+.join .cta{margin-top:18px}
+footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer.site a{color:var(--sun);font-weight:600}
