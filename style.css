@@ -90,3 +90,8 @@ footer.site{background:var(--sea-deep);color:#b9cfdc;padding:28px 0;font-size:.9
 .water-body .acts{padding:8px 0 64px}
 .water-body .acts p{color:#d3e4ee;margin:6px 0 0}
 .water-body .chips li{color:var(--ink)}
+:root{--fish:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='480' height='300' viewBox='0 0 480 300'><g fill='none' stroke='white' stroke-width='1.5' stroke-linejoin='round' opacity='.17'><g transform='translate(36 38) scale(1.5)'><path d='M4 15C14 2 36 2 46 15 36 28 14 28 4 15Z'/><path d='M44 15 58 4V26Z'/><circle cx='13' cy='13' r='1.6'/></g><g transform='translate(300 150) scale(-1.1 1.1) translate(-60 0)'><path d='M4 15C14 2 36 2 46 15 36 28 14 28 4 15Z'/><path d='M44 15 58 4V26Z'/><circle cx='13' cy='13' r='1.6'/></g><g transform='translate(370 28) scale(0.7)'><path d='M4 15C14 2 36 2 46 15 36 28 14 28 4 15Z'/><path d='M44 15 58 4V26Z'/><circle cx='13' cy='13' r='1.6'/></g><g transform='translate(110 205) scale(-0.8 0.8) translate(-60 0)'><path d='M4 15C14 2 36 2 46 15 36 28 14 28 4 15Z'/><path d='M44 15 58 4V26Z'/><circle cx='13' cy='13' r='1.6'/></g><g transform='translate(230 262) scale(0.55)'><path d='M4 15C14 2 36 2 46 15 36 28 14 28 4 15Z'/><path d='M44 15 58 4V26Z'/><circle cx='13' cy='13' r='1.6'/></g></g></svg>")}
+.hero{background-image:var(--fish),linear-gradient(180deg,var(--sea) 0%,var(--sea-deep) 100%);background-size:480px 300px,auto}
+.page-head{background-image:var(--fish);background-size:480px 300px}
+.verse{background-image:var(--fish);background-size:480px 300px}
+.water-body{background-image:var(--fish),linear-gradient(180deg,var(--sea) 0%,var(--sea-deep) 100%);background-size:480px 300px,auto}
