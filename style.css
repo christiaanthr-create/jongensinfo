@@ -84,3 +84,9 @@ footer.site{background:var(--sea-deep);color:#b9cfdc;padding:28px 0;font-size:.9
 .emblem figure{background:#fff;border:1px solid var(--line);padding:18px}
 .emblem img{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
 .theme{display:inline-block;margin-bottom:4px;background:#fde4cb;color:#9a4a10;border-radius:999px;padding:1px 10px;font:700 .74rem/1.5 var(--body);letter-spacing:.02em}
+.water{margin-top:8px}
+.water>svg{display:block;width:100%;height:60px}
+.water-body{background:linear-gradient(180deg,var(--sea) 0%,var(--sea-deep) 100%);color:#fff;padding-top:8px}
+.water-body .acts{padding:8px 0 64px}
+.water-body .acts p{color:#d3e4ee;margin:6px 0 0}
+.water-body .chips li{color:var(--ink)}
