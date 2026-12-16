@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="af"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sien Wat Ons Doen</title>
+<meta name="claude:search" content="Fotogalery van Jongensfontein Stranddienste 2026 in kollasiestyl. Foto's van die aktiwiteite aan die strand word outomaties gelaai uit die fotos-vouer. Klik op 'n foto om dit groot te sien.">
+<meta name="description" content="Fotogalery van Jongensfontein Stranddienste 2026 in kollasiestyl. Foto's van die aktiwiteite aan die strand word outomaties gelaai uit die fotos-vouer. Klik op 'n foto om dit groot te sien.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="site"><div class="wrap"><a class="brand" href="index.html">Jongensfontein <span>Stranddienste</span></a>
+<nav aria-label="Hoofkieslys"><a href="index.html">Tuis</a><a href="programme.html">Program</a><a href="sien-wat-ons-doen.html" aria-current="page">Sien Wat Ons Doen</a></nav></div></header>
+<main>
+<div class="page-head"><div class="wrap"><h1>Sien Wat Ons Doen</h1>
+<p>Kyk wat gebeur by die strand.</p></div><svg viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C150 0 300 60 450 30 S750 0 900 30 S1100 55 1200 25 L1200 60 L0 60Z" fill="#f7f3ea"/></svg></div>
+<div class="wrap"><div class="gallery" id="gallery" aria-live="polite"></div>
+<div class="empty" id="empty" hidden><h2>Foto's kom binnekort</h2><p>Kom kyk weer gou, ons deel van die dae se foto's hier.</p></div></div>
+<dialog id="lb" aria-label="Foto"><img id="lb-img" alt=""><div class="lb-bar"><button type="button" id="lb-prev">Vorige</button><button type="button" id="lb-next">Volgende</button><button type="button" id="lb-close">Maak toe</button></div></dialog>
+</main>
+<script>
+(function(){
+  var g=document.getElementById("gallery"),empty=document.getElementById("empty"),lb=document.getElementById("lb"),lbi=document.getElementById("lb-img");
+  var names=[],cur=0,demo=location.hash==="#demo";
+  function orig(n){return "fotos/"+encodeURIComponent(n)}
+  function sized(n,w){return "/.netlify/images?url="+encodeURIComponent("/"+orig(n))+"&w="+w}
+  function render(){
+    if(demo){
+      var h=[160,240,200,300,180,260,220,150,280,190,250,210];
+      g.innerHTML=h.map(function(x){return '<figure><button class="demo" type="button" tabindex="-1" aria-hidden="true" style="height:'+x+'px"></button></figure>'}).join("");
+      return;
+    }
+    if(!names.length){empty.hidden=false;return}
+    g.innerHTML=names.map(function(n,i){
+      return '<figure><button type="button" data-i="'+i+'" aria-label="Maak foto '+(i+1)+' groot"><img src="'+sized(n,800)+'" data-o="'+orig(n)+'" alt="Foto '+(i+1)+' van die stranddienste" '+(i>8?'loading="lazy" ':'')+'decoding="async"></button></figure>';
+    }).join("");
+    g.querySelectorAll("img").forEach(function(im){im.addEventListener("error",function(){if(im.src.indexOf("/.netlify/")>-1){im.src=im.dataset.o}})});
+  }
+  function show(i){
+    cur=(i+names.length)%names.length;
+    lbi.onerror=function(){lbi.onerror=null;lbi.src=orig(names[cur])};
+    lbi.src=sized(names[cur],1800);lbi.alt="Foto "+(cur+1)+" van "+names.length;
+  }
+  g.addEventListener("click",function(e){
+    var b=e.target.closest("button[data-i]");if(!b)return;
+    show(+b.dataset.i);if(lb.showModal)lb.showModal();else lb.setAttribute("open","");
+  });
+  document.getElementById("lb-prev").onclick=function(){show(cur-1)};
+  document.getElementById("lb-next").onclick=function(){show(cur+1)};
+  document.getElementById("lb-close").onclick=function(){lb.close()};
+  lb.addEventListener("click",function(e){if(e.target===lb)lb.close()});
+  document.addEventListener("keydown",function(e){if(!lb.open)return;if(e.key==="ArrowLeft")show(cur-1);if(e.key==="ArrowRight")show(cur+1)});
+  fetch("fotos/fotos.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(l){names=Array.isArray(l)?l:[];render()}).catch(function(){render()});
+})();
+</script>
+<footer class="site"><div class="wrap"><span>Jongensfontein Stranddienste 2026 · 14 tot 22 Desember</span><span><a href="https://chat.whatsapp.com/GgMGXfmjgJYJwuELye4aXZ?s=cl&amp;p=a&amp;mlu=4&amp;ilr=4&amp;iam=2" target="_blank" rel="noopener">Gebed-Groep</a> · <a href="https://chat.whatsapp.com/Ldw6hCie9K1JZldvEDOjhw?s=cl&amp;p=a&amp;mlu=4&amp;ilr=4&amp;iam=2" target="_blank" rel="noopener">Info Groep</a></span></div></footer></body></html>

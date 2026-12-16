@@ -1,0 +1,8 @@
+PHOTO FOLDER
+Drop your photos in this folder. They appear on the "Sien Wat Ons Doen" page
+after the next site build (about a minute after you save them on GitHub).
+
+- Use .jpg, .jpeg, .png, .webp or .gif. iPhone photos in HEIC format will not show:
+  set the camera to "Most Compatible" or export them as JPG first.
+- Name files without spaces, e.g. strand-1.jpg, strand-2.jpg. Photos show in name order.
+- Any photo size works; the site shrinks them for the page.
