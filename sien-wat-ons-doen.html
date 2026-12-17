@@ -18,27 +18,25 @@
 <script>
 (function(){
   var g=document.getElementById("gallery"),empty=document.getElementById("empty"),lb=document.getElementById("lb"),lbi=document.getElementById("lb-img");
-  var items=[],cur=0,demo=location.hash==="#demo";
-  function tr(u,t){return u+(u.indexOf("?")>-1?"&":"?")+"tr="+t}
-  function fromImageKit(p){return{thumb:tr(p.url,"w-800,q-80,f-auto"),full:tr(p.url,"w-1800,q-85,f-auto"),orig:p.url}}
-  function fromFolder(n){var o="fotos/"+encodeURIComponent(n),u=encodeURIComponent("/"+o);return{thumb:"/.netlify/images?url="+u+"&w=800",full:"/.netlify/images?url="+u+"&w=1800",orig:o}}
-  function getJSON(url){return fetch(url,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(l){return Array.isArray(l)?l:[]}).catch(function(){return[]})}
+  var names=[],cur=0,demo=location.hash==="#demo";
+  function orig(n){return "fotos/"+encodeURIComponent(n)}
+  function sized(n,w){return "/.netlify/images?url="+encodeURIComponent("/"+orig(n))+"&w="+w}
   function render(){
     if(demo){
       var h=[160,240,200,300,180,260,220,150,280,190,250,210];
       g.innerHTML=h.map(function(x){return '<figure><button class="demo" type="button" tabindex="-1" aria-hidden="true" style="height:'+x+'px"></button></figure>'}).join("");
       return;
     }
-    if(!items.length){empty.hidden=false;return}
-    g.innerHTML=items.map(function(it,i){
-      return '<figure><button type="button" data-i="'+i+'" aria-label="Maak foto '+(i+1)+' groot"><img src="'+it.thumb+'" data-o="'+it.orig+'" alt="Foto '+(i+1)+' van die stranddienste" '+(i>8?'loading="lazy" ':'')+'decoding="async"></button></figure>';
+    if(!names.length){empty.hidden=false;return}
+    g.innerHTML=names.map(function(n,i){
+      return '<figure><button type="button" data-i="'+i+'" aria-label="Maak foto '+(i+1)+' groot"><img src="'+sized(n,800)+'" data-o="'+orig(n)+'" alt="Foto '+(i+1)+' van die stranddienste" '+(i>8?'loading="lazy" ':'')+'decoding="async"></button></figure>';
     }).join("");
-    g.querySelectorAll("img").forEach(function(im){im.addEventListener("error",function(){if(im.src!==new URL(im.dataset.o,location.href).href){im.src=im.dataset.o}})});
+    g.querySelectorAll("img").forEach(function(im){im.addEventListener("error",function(){if(im.src.indexOf("/.netlify/")>-1){im.src=im.dataset.o}})});
   }
   function show(i){
-    cur=(i+items.length)%items.length;
-    lbi.onerror=function(){lbi.onerror=null;lbi.src=items[cur].orig};
-    lbi.src=items[cur].full;lbi.alt="Foto "+(cur+1)+" van "+items.length;
+    cur=(i+names.length)%names.length;
+    lbi.onerror=function(){lbi.onerror=null;lbi.src=orig(names[cur])};
+    lbi.src=sized(names[cur],1800);lbi.alt="Foto "+(cur+1)+" van "+names.length;
   }
   g.addEventListener("click",function(e){
     var b=e.target.closest("button[data-i]");if(!b)return;
@@ -49,11 +47,7 @@
   document.getElementById("lb-close").onclick=function(){lb.close()};
   lb.addEventListener("click",function(e){if(e.target===lb)lb.close()});
   document.addEventListener("keydown",function(e){if(!lb.open)return;if(e.key==="ArrowLeft")show(cur-1);if(e.key==="ArrowRight")show(cur+1)});
-  // Newest first: photos from ImageKit (added without a rebuild), then photos from the fotos folder.
-  Promise.all([getJSON("/.netlify/functions/get-images"),getJSON("fotos/fotos.json")]).then(function(r){
-    items=r[0].map(fromImageKit).concat(r[1].map(fromFolder));
-    render();
-  });
+  fetch("fotos/fotos.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(l){names=Array.isArray(l)?l:[];render()}).catch(function(){render()});
 })();
 </script>
 <footer class="site"><div class="wrap"><span>Jongensfontein Stranddienste 2026 · 14 tot 22 Desember</span><span><a href="https://chat.whatsapp.com/GgMGXfmjgJYJwuELye4aXZ?s=cl&amp;p=a&amp;mlu=4&amp;ilr=4&amp;iam=2" target="_blank" rel="noopener">Gebed-Groep</a> · <a href="https://chat.whatsapp.com/Ldw6hCie9K1JZldvEDOjhw?s=cl&amp;p=a&amp;mlu=4&amp;ilr=4&amp;iam=2" target="_blank" rel="noopener">Info Groep</a></span></div></footer></body></html>
