@@ -4,5 +4,5 @@ after the next site build (about a minute after you save them on GitHub).
 
 - Use .jpg, .jpeg, .png, .webp or .gif. iPhone photos in HEIC format will not show:
   set the camera to "Most Compatible" or export them as JPG first.
-- Name files without spaces, e.g. strand-1.jpg, strand-2.jpg. Photos show in name order.
+- Name files without spaces, e.g. strand-1.jpg, strand-2.jpg. Photos show newest first, by name: the highest number is at the top (strand-16 above strand-15).
 - Any photo size works; the site shrinks them for the page.
