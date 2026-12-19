@@ -18,7 +18,9 @@
 <script>
 (function(){
   var g=document.getElementById("gallery"),empty=document.getElementById("empty"),lb=document.getElementById("lb"),lbi=document.getElementById("lb-img");
-  var names=[],cur=0,demo=location.hash==="#demo";
+  var names=[],cur=0,shown=0,demo=location.hash==="#demo";
+  function cols(){var w=window.innerWidth;return w>=900?3:w>=560?2:1}
+  window.addEventListener("resize",function(){if(!demo&&names.length&&cols()!==shown)render()});
   function orig(n){return "fotos/"+encodeURIComponent(n)}
   function sized(n,w){return "/.netlify/images?url="+encodeURIComponent("/"+orig(n))+"&w="+w}
   function render(){
@@ -28,9 +30,12 @@
       return;
     }
     if(!names.length){empty.hidden=false;return}
-    g.innerHTML=names.map(function(n,i){
-      return '<figure><button type="button" data-i="'+i+'" aria-label="Maak foto '+(i+1)+' groot"><img src="'+sized(n,800)+'" data-o="'+orig(n)+'" alt="Foto '+(i+1)+' van die stranddienste" '+(i>8?'loading="lazy" ':'')+'decoding="async"></button></figure>';
-    }).join("");
+    var c=cols(),parts=[];for(var k=0;k<c;k++)parts.push("");
+    names.forEach(function(n,i){
+      parts[i%c]+='<figure><button type="button" data-i="'+i+'" aria-label="Maak foto '+(i+1)+' groot"><img src="'+sized(n,800)+'" data-o="'+orig(n)+'" alt="Foto '+(i+1)+' van die stranddienste" '+(i>8?'loading="lazy" ':'')+'decoding="async"></button></figure>';
+    });
+    g.innerHTML=parts.map(function(h){return '<div class="gcol">'+h+'</div>'}).join("");
+    shown=c;
     g.querySelectorAll("img").forEach(function(im){im.addEventListener("error",function(){if(im.src.indexOf("/.netlify/")>-1){im.src=im.dataset.o}})});
   }
   function show(i){
