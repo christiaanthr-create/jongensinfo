@@ -101,27 +101,61 @@
   lb.addEventListener("click",function(e){if(e.target===lb)lb.close()});
   document.addEventListener("keydown",function(e){if(!lb.open)return;if(e.key==="ArrowLeft")go(-1);if(e.key==="ArrowRight")go(1)});
   var sx=null,sy=0,dx=0,dy=0,topc=null;
+  var Z=1,tx=0,ty=0,ptrs={},pinch0=0,pz0=1,lastTap=0,moved=false;
+  function resetZoom(){Z=1;tx=ty=0}
+  function applyZoom(smooth){
+    var t=cards()[0];if(!t)return;
+    t.style.transition=smooth?"transform .2s ease-out":"none";
+    t.style.transform="translate(-50%,-50%) translate("+tx+"px,"+ty+"px) scale("+Z+")";
+  }
+  function clampPan(){
+    var t=cards()[0];if(!t)return;
+    var mx=Math.max(0,(Z-1)*t.offsetWidth/2+30),my=Math.max(0,(Z-1)*t.offsetHeight/2+30);
+    tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty));
+  }
+  function setZoom(z){Z=Math.max(1,Math.min(5,z));if(Z<1.02){resetZoom()}clampPan()}
+  var _build=build;build=function(){resetZoom();_build()};
+  pile.addEventListener("wheel",function(e){
+    if(busy)return;e.preventDefault();setZoom(Z*Math.exp(-e.deltaY*.0018));applyZoom(false);
+  },{passive:false});
+  function dist(){var k=Object.keys(ptrs);return Math.hypot(ptrs[k[0]].x-ptrs[k[1]].x,ptrs[k[0]].y-ptrs[k[1]].y)}
   pile.addEventListener("pointerdown",function(e){
-    if(busy)return;sx=e.clientX;sy=e.clientY;dx=dy=0;topc=cards()[0];
-    if(topc)topc.style.transition="none";
+    if(busy)return;
+    ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
     try{pile.setPointerCapture(e.pointerId)}catch(_){}
+    var n=Object.keys(ptrs).length;
+    if(n===2){pinch0=dist();pz0=Z;sx=null;topc=null;var t=cards()[0];if(t&&Z<=1.02){t.style.transition="none";t.style.transform=pos(+t.dataset.k,0,"")}return}
+    sx=e.clientX;sy=e.clientY;dx=dy=0;moved=false;topc=cards()[0];
+    if(topc)topc.style.transition="none";
   });
   pile.addEventListener("pointermove",function(e){
+    var p=ptrs[e.pointerId];if(!p)return;
+    var n=Object.keys(ptrs).length;
+    if(n>=2){p.x=e.clientX;p.y=e.clientY;if(pinch0>0){setZoom(pz0*dist()/pinch0);applyZoom(false)}return}
+    var mx=e.clientX-p.x,my=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+    if(Z>1.02){tx+=mx;ty+=my;clampPan();applyZoom(false);moved=true;return}
     if(sx===null||!topc)return;dx=e.clientX-sx;dy=e.clientY-sy;
+    if(Math.abs(dx)>6||Math.abs(dy)>6)moved=true;
     if(Math.abs(dx)>6)topc.style.transform="translate(-50%,-50%) translate("+dx+"px,"+(dy*.4)+"px) rotate("+(dx/14)+"deg)";
   });
-  function endSwipe(){
-    if(sx===null)return;var d=dx,t=topc;sx=null;topc=null;
-    if(!t)return;
+  function endSwipe(e){
+    var had=ptrs[e.pointerId];delete ptrs[e.pointerId];
+    var left=Object.keys(ptrs).length;
+    if(left===1){pinch0=0;var k=Object.keys(ptrs)[0];return}
+    if(left>0||!had)return;
+    pinch0=0;
+    if(Z>1.02){if(!moved){var now=Date.now();if(now-lastTap<320){resetZoom();applyZoom(true)}lastTap=now}return}
+    var d=dx,t=topc;sx=null;topc=null;
+    if(!t){applyZoom(true);return}
+    if(!moved){ /* a tap: double tap zooms in */
+      var now2=Date.now();
+      if(now2-lastTap<320){setZoom(2.6);applyZoom(true);lastTap=0;return}
+      lastTap=now2;
+      t.style.transition="transform .2s ease-out";t.style.transform=pos(+t.dataset.k,0,"");return;
+    }
     if(Math.abs(d)>70&&names.length>1){
-      if(d<0){ /* swipe left: this card leaves */
-        busy=false;
-        t.style.transition="none";
-        fly(1,{y:dy*.4});
-      }else{ /* swipe right: put it back, bring previous in */
-        t.style.transition="transform .2s ease-out";t.style.transform=pos(+t.dataset.k,0,"");
-        back();
-      }
+      if(d<0){busy=false;t.style.transition="none";fly(1,{y:dy*.4})}
+      else{t.style.transition="transform .2s ease-out";t.style.transform=pos(+t.dataset.k,0,"");back()}
     }else{t.style.transition="transform .25s ease-out";t.style.transform=pos(+t.dataset.k,0,"")}
   }
   pile.addEventListener("pointerup",endSwipe);pile.addEventListener("pointercancel",endSwipe);
