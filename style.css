@@ -126,11 +126,13 @@ dialog#lb::backdrop{background:rgba(8,43,68,.92)}
 .videos figure{margin:0}
 .videos video{display:block;width:100%;border-radius:10px;background:var(--sea-deep);max-height:70vh}
 
-.film{position:relative;width:100%;overflow:hidden;background:#1b1712;padding:40px 0;touch-action:pan-y;user-select:none;cursor:grab;border-block:2px solid #000}
-.reel{position:relative;display:flex;gap:28px;width:max-content;will-change:transform}
-.reel::before,.reel::after{content:"";position:absolute;left:calc(var(--step,600px)*-6);right:calc(var(--step,600px)*-6);height:14px;background:repeating-linear-gradient(90deg,#ece3c8 0 14px,transparent 14px var(--hp,28px));border-radius:2px;opacity:.9}
-.reel::before{top:-27px}.reel::after{bottom:-27px}
-.frame{position:relative;flex:none;width:min(78vw,780px);height:min(58vh,520px);background:#000;overflow:hidden;border-radius:2px}
+.film{position:relative;width:100%;overflow:hidden;padding:110px 0 50px;touch-action:pan-y;user-select:none;cursor:grab}
+.reel{position:relative;display:flex;width:max-content;will-change:transform}
+.cell{position:relative;flex:none;box-sizing:border-box;width:calc(min(78vw,780px) + 28px);padding:56px 14px;background:#1b1712;will-change:transform}
+.cell::before,.cell::after{content:"";position:absolute;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,#ece3c8 0 14px,transparent 14px var(--hp,28px));border-radius:2px;opacity:.92}
+.cell::before{top:12px}.cell::after{bottom:12px}
+.frame{width:100%;height:min(52vh,500px);background:#000;overflow:hidden;border-radius:2px}
 .frame img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.fno{position:absolute;right:8px;bottom:4px;font:700 .7rem var(--body);color:var(--sun);letter-spacing:.08em;opacity:.85}
+.edge{position:absolute;left:18px;font:700 .8rem/1 ui-monospace,Menlo,Consolas,monospace;color:var(--sun);letter-spacing:.14em;opacity:.95}
+.edge.top{top:32px}.edge.bot{bottom:32px}
 .lb-count{align-self:center;color:#fff;font:700 .9rem var(--body)}

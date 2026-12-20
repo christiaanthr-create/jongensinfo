@@ -46,19 +46,30 @@
   function preload(i){if(!names.length)return;var n=names[wrap(i)];if(warm[n])return;warm[n]=new Image();warm[n].src=sized(n,SZ)}
   function build(){
     var h="";
-    for(var o=-2;o<=2;o++){var k=wrap(cur+o);
-      h+='<div class="frame"><img src="'+sized(names[k],SZ)+'" data-o="'+orig(names[k])+'" alt="Foto '+(k+1)+' van '+names.length+'" draggable="false"'+(Math.abs(o)>1?' loading="lazy"':'')+'><span class="fno">'+(k+1)+'</span></div>';
+    for(var o=-2;o<=2;o++){var k=wrap(cur+o),no=("0"+(k+1)).slice(-2);
+      h+='<div class="cell"><span class="edge top">\u25B6 '+no+'</span><div class="frame"><img src="'+sized(names[k],SZ)+'" data-o="'+orig(names[k])+'" alt="Foto '+(k+1)+' van '+names.length+'" draggable="false"'+(Math.abs(o)>1?' loading="lazy"':'')+'></div><span class="edge bot">'+no+'A</span></div>';
     }
     reel.innerHTML=h;
     reel.querySelectorAll("img").forEach(function(im){im.addEventListener("error",function(){if(im.src.indexOf("/.netlify/")>-1)im.src=im.dataset.o})});
   }
   function measure(){
     var f=reel.children[0];if(!f)return;
-    step=f.offsetWidth+GAP;base=film.clientWidth/2-(2*step+f.offsetWidth/2);
+    step=f.offsetWidth;base=film.clientWidth/2-2.5*step;
     film.style.setProperty("--step",step+"px");
     film.style.setProperty("--hp",(step/Math.max(1,Math.round(step/28)))+"px");
-    reel.style.transform="translateX("+base+"px)";
+    reel.style.transform="translateX("+base+"px)";curve();
   }
+  var R=3200;
+  function curve(){
+    var cs=reel.children;if(!cs.length||!step)return;
+    var x=new DOMMatrix(getComputedStyle(reel).transform).m41,cx=film.clientWidth/2;
+    for(var i=0;i<cs.length;i++){
+      var d=x+(i+.5)*step-cx,y=-(d*d)/(2*R),rot=-Math.atan(d/R)*180/Math.PI;
+      cs[i].style.transform="translateY("+y.toFixed(1)+"px) rotate("+rot.toFixed(2)+"deg)";
+    }
+  }
+  var ticking=false;
+  function tick(){curve();if(lb.open)requestAnimationFrame(tick);else ticking=false}
   function anim(from,ms){
     if(calm||!reel.animate)return;
     reel.animate([{transform:"translateX("+from+"px)"},{transform:"translateX("+base+"px)"}],{duration:ms,easing:"cubic-bezier(.3,.7,.2,1)"});
@@ -66,6 +77,7 @@
   function show(i,dir,drag){
     cur=wrap(i);build();measure();
     cnt.textContent=(cur+1)+" / "+names.length;
+    if(!ticking){ticking=true;requestAnimationFrame(tick)}
     if(dir)anim(base+dir*step+(drag||0),560);
     preload(cur+1);preload(cur-1);preload(cur+2);preload(cur-2);
   }
