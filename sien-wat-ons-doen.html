@@ -14,7 +14,7 @@
 <div class="wrap"><div class="gallery" id="gallery" aria-live="polite"></div>
 <div class="empty" id="empty" hidden><h2>Foto's kom binnekort</h2><p>Kom kyk weer gou, ons deel van die dae se foto's hier.</p></div></div>
 <section id="vsec" hidden><div class="wrap"><h2 class="vhead">Video's</h2><div class="videos" id="videos"></div></div></section>
-<dialog id="lb" aria-label="Foto"><div class="film" id="film"><svg class="rails" id="rails" aria-hidden="true"><path id="strip" fill="#1b1712"/><path id="holeT" fill="none" stroke="#ece3c8" stroke-width="14"/><path id="holeB" fill="none" stroke="#ece3c8" stroke-width="14"/></svg><div class="reel" id="reel"></div></div><div class="lb-bar"><button type="button" id="lb-prev">Vorige</button><button type="button" id="lb-next">Volgende</button><span id="lb-count" class="lb-count" aria-live="polite"></span><button type="button" id="lb-close">Maak toe</button></div></dialog>
+<dialog id="lb" aria-label="Foto"><div class="film" id="film"><svg class="rails" id="rails" aria-hidden="true"><path id="strip" fill="#1b1712"/></svg><div class="reel" id="reel"></div><svg class="rails over" id="over" aria-hidden="true"><path id="bandT" fill="#1b1712"/><path id="bandB" fill="#1b1712"/><path id="holeT" fill="none" stroke="#ece3c8" stroke-width="14"/><path id="holeB" fill="none" stroke="#ece3c8" stroke-width="14"/></svg></div><div class="lb-bar"><button type="button" id="lb-prev">Vorige</button><button type="button" id="lb-next">Volgende</button><span id="lb-count" class="lb-count" aria-live="polite"></span><button type="button" id="lb-close">Maak toe</button></div></dialog>
 </main>
 <script>
 (function(){
@@ -60,15 +60,17 @@
     reel.style.transform="translateX("+base+"px)";rails();curve();
   }
   var R=3200;
-  function setR(){R=Math.max(3200,film.clientWidth*3.4)}
+  function setR(){R=Math.max(3200,film.clientWidth*6)}
   function rails(){
     var W=film.clientWidth,H=film.clientHeight,cx=W/2,c0=reel.children[0];if(!c0)return;
     var top=parseFloat(getComputedStyle(film).paddingTop),hc=c0.offsetHeight,hp=step/Math.max(1,Math.round(step/28));
-    var rs=document.getElementById("rails");rs.setAttribute("viewBox","0 0 "+W+" "+H);
-    var T=[],B=[],HT="",HB="",x,d,y,i=0;
-    for(x=-20;x<=W+20;x+=16){d=x-cx;y=top-(d*d)/(2*R);T.push(x+" "+y);B.push(x+" "+(y+hc));
+    ["rails","over"].forEach(function(id){document.getElementById(id).setAttribute("viewBox","0 0 "+W+" "+H)});
+    var T=[],B=[],T2=[],B2=[],HT="",HB="",x,d,y,i=0;
+    for(x=-20;x<=W+20;x+=16){d=x-cx;y=top-(d*d)/(2*R);T.push(x+" "+y);B.push(x+" "+(y+hc));T2.push(x+" "+(y+34));B2.push(x+" "+(y+hc-34));
       HT+=(i?"L":"M")+x+" "+(y+19)+" ";HB+=(i?"L":"M")+x+" "+(y+hc-19)+" ";i++}
     document.getElementById("strip").setAttribute("d","M"+T.join("L")+"L"+B.reverse().join("L")+"Z");
+    document.getElementById("bandT").setAttribute("d","M"+T.join("L")+"L"+T2.slice().reverse().join("L")+"Z");
+    document.getElementById("bandB").setAttribute("d","M"+B2.join("L")+"L"+B.slice().reverse().join("L")+"Z");
     ["holeT","holeB"].forEach(function(id){var e=document.getElementById(id);e.setAttribute("d",id==="holeT"?HT:HB);e.setAttribute("stroke-dasharray","14 "+(hp-14))});
   }
   function curve(){
@@ -77,7 +79,7 @@
     document.getElementById("holeT").setAttribute("stroke-dashoffset",-x);document.getElementById("holeB").setAttribute("stroke-dashoffset",-x);
     for(var i=0;i<cs.length;i++){
       var d=x+(i+.5)*step-cx,y=-(d*d)/(2*R),rot=-Math.atan(d/R)*180/Math.PI;
-      cs[i].style.transform="translateY("+y.toFixed(1)+"px) rotate("+rot.toFixed(2)+"deg)";
+      cs[i].style.transform="translateY("+y.toFixed(1)+"px)";
     }
   }
   var ticking=false;
