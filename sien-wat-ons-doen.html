@@ -60,7 +60,7 @@
     reel.style.transform="translateX("+base+"px)";rails();curve();
   }
   var R=3200;
-  function setR(){R=Math.max(3200,film.clientWidth*6)}
+  function setR(){R=1e12}
   function rails(){
     var W=film.clientWidth,H=film.clientHeight,cx=W/2,c0=reel.children[0];if(!c0)return;
     var top=parseFloat(getComputedStyle(film).paddingTop),hc=c0.offsetHeight,hp=step/Math.max(1,Math.round(step/28));
