@@ -39,8 +39,9 @@
     shown=c;
     g.querySelectorAll("img").forEach(function(im){im.addEventListener("error",function(){if(im.src.indexOf("/.netlify/")>-1){im.src=im.dataset.o}})});
   }
-  function show(i){
+  function show(i,dir){
     cur=(i+names.length)%names.length;
+    if(dir&&lbi.animate&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))lbi.animate([{transform:"translateX("+(dir*70)+"px)",opacity:0},{transform:"none",opacity:1}],{duration:260,easing:"ease-out"});
     lbi.onerror=function(){lbi.onerror=null;lbi.src=orig(names[cur])};
     lbi.src=sized(names[cur],1800);lbi.alt="Foto "+(cur+1)+" van "+names.length;
   }
@@ -48,11 +49,20 @@
     var b=e.target.closest("button[data-i]");if(!b)return;
     show(+b.dataset.i);if(lb.showModal)lb.showModal();else lb.setAttribute("open","");
   });
-  document.getElementById("lb-prev").onclick=function(){show(cur-1)};
-  document.getElementById("lb-next").onclick=function(){show(cur+1)};
+  document.getElementById("lb-prev").onclick=function(){show(cur-1,-1)};
+  document.getElementById("lb-next").onclick=function(){show(cur+1,1)};
   document.getElementById("lb-close").onclick=function(){lb.close()};
   lb.addEventListener("click",function(e){if(e.target===lb)lb.close()});
-  document.addEventListener("keydown",function(e){if(!lb.open)return;if(e.key==="ArrowLeft")show(cur-1);if(e.key==="ArrowRight")show(cur+1)});
+  document.addEventListener("keydown",function(e){if(!lb.open)return;if(e.key==="ArrowLeft")show(cur-1,-1);if(e.key==="ArrowRight")show(cur+1,1)});
+  var sx=null,sy=0,dx=0;
+  lbi.addEventListener("pointerdown",function(e){sx=e.clientX;sy=e.clientY;dx=0;lbi.style.transition="none";try{lbi.setPointerCapture(e.pointerId)}catch(_){}});
+  lbi.addEventListener("pointermove",function(e){if(sx===null)return;dx=e.clientX-sx;if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(e.clientY-sy))lbi.style.transform="translateX("+dx+"px)"});
+  function endSwipe(e){
+    if(sx===null)return;var d=dx;sx=null;
+    lbi.style.transition="transform .2s ease-out";lbi.style.transform="";
+    if(Math.abs(d)>50&&names.length>1)show(cur+(d<0?1:-1),d<0?1:-1);
+  }
+  lbi.addEventListener("pointerup",endSwipe);lbi.addEventListener("pointercancel",endSwipe);
   fetch("fotos/videos.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(l){
     if(!Array.isArray(l)||!l.length)return;
     document.getElementById("videos").innerHTML=l.map(function(n,i){
