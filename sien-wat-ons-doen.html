@@ -54,12 +54,13 @@
   }
   function measure(){
     var f=reel.children[0];if(!f)return;
-    step=f.offsetWidth;base=film.clientWidth/2-2.5*step;
+    setR();step=f.offsetWidth;base=film.clientWidth/2-2.5*step;
     film.style.setProperty("--step",step+"px");
     film.style.setProperty("--hp",(step/Math.max(1,Math.round(step/28)))+"px");
     reel.style.transform="translateX("+base+"px)";rails();curve();
   }
   var R=3200;
+  function setR(){R=Math.max(3200,film.clientWidth*3.4)}
   function rails(){
     var W=film.clientWidth,H=film.clientHeight,cx=W/2,c0=reel.children[0];if(!c0)return;
     var top=parseFloat(getComputedStyle(film).paddingTop),hc=c0.offsetHeight,hp=step/Math.max(1,Math.round(step/28));
