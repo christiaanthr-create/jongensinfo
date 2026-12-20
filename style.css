@@ -120,3 +120,9 @@ dialog#lb img{display:block;max-width:96vw;max-height:86vh;border-radius:8px;mar
 .lb-bar{display:flex;justify-content:center;gap:10px;margin-top:12px}
 .lb-bar button{background:#fff;color:var(--sea-deep);border:0;border-radius:999px;padding:8px 18px;font:700 .95rem var(--body);cursor:pointer}
 .lb-bar button:hover{background:var(--sun)}
+
+.vhead{font-family:"Bricolage Grotesque",sans-serif;color:var(--sea);margin:8px 0 18px}
+#vsec{padding-bottom:64px}
+.videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.videos figure{margin:0}
+.videos video{display:block;width:100%;border-radius:10px;background:var(--sea-deep);max-height:70vh}

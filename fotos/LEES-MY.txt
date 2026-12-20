@@ -6,3 +6,8 @@ after the next site build (about a minute after you save them on GitHub).
   set the camera to "Most Compatible" or export them as JPG first.
 - Name files without spaces, e.g. strand-1.jpg, strand-2.jpg. Photos show newest first, by name: the highest number is at the top (strand-16 above strand-15).
 - Any photo size works; the site shrinks them for the page.
+
+VIDEOS
+Drop videos in this same folder. They show in a "Video's" section under the photos, newest first.
+- Use .mp4 (best), .webm, .mov or .m4v. MP4 plays on every phone and computer; some .mov files from iPhones will not play in every browser.
+- GitHub only accepts files up to 100 MB each. For long videos, shorten or compress them first.

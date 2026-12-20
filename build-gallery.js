@@ -6,6 +6,7 @@ const fs = require("fs");
 const path = require("path");
 const dir = path.join(__dirname, "fotos");
 const isPhoto = /\.(jpe?g|png|webp|gif|avif)$/i;
+const isVideo = /\.(mp4|mov|webm|m4v)$/i;
 
 function key(name) {
   const w = name.match(/(\d{4})-(\d{2})-(\d{2}) at (\d{2})\.(\d{2})\.(\d{2})(?: \((\d+)\))?/);
@@ -22,8 +23,9 @@ function cmp(a, b) {
   return a.localeCompare(b, undefined, { numeric: true });
 }
 
-const names = fs.existsSync(dir)
-  ? fs.readdirSync(dir).filter((f) => isPhoto.test(f)).sort(cmp).reverse() // newest first
-  : [];
+const all = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
+const names = all.filter((f) => isPhoto.test(f)).sort(cmp).reverse(); // newest first
+const videos = all.filter((f) => isVideo.test(f)).sort(cmp).reverse(); // newest first
 fs.writeFileSync(path.join(dir, "fotos.json"), JSON.stringify(names, null, 2) + "\n");
-console.log(`fotos.json: ${names.length} photo(s)`);
+fs.writeFileSync(path.join(dir, "videos.json"), JSON.stringify(videos, null, 2) + "\n");
+console.log(`fotos.json: ${names.length} photo(s), videos.json: ${videos.length} video(s)`);

@@ -13,6 +13,7 @@
 <p>Kyk wat gebeur by die strand.</p></div><svg viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C150 0 300 60 450 30 S750 0 900 30 S1100 55 1200 25 L1200 60 L0 60Z" fill="#f7f3ea"/></svg></div>
 <div class="wrap"><div class="gallery" id="gallery" aria-live="polite"></div>
 <div class="empty" id="empty" hidden><h2>Foto's kom binnekort</h2><p>Kom kyk weer gou, ons deel van die dae se foto's hier.</p></div></div>
+<section id="vsec" hidden><div class="wrap"><h2 class="vhead">Video's</h2><div class="videos" id="videos"></div></div></section>
 <dialog id="lb" aria-label="Foto"><img id="lb-img" alt=""><div class="lb-bar"><button type="button" id="lb-prev">Vorige</button><button type="button" id="lb-next">Volgende</button><button type="button" id="lb-close">Maak toe</button></div></dialog>
 </main>
 <script>
@@ -52,6 +53,13 @@
   document.getElementById("lb-close").onclick=function(){lb.close()};
   lb.addEventListener("click",function(e){if(e.target===lb)lb.close()});
   document.addEventListener("keydown",function(e){if(!lb.open)return;if(e.key==="ArrowLeft")show(cur-1);if(e.key==="ArrowRight")show(cur+1)});
+  fetch("fotos/videos.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(l){
+    if(!Array.isArray(l)||!l.length)return;
+    document.getElementById("videos").innerHTML=l.map(function(n,i){
+      return '<figure><video controls playsinline preload="metadata" src="'+orig(n)+'#t=0.1" aria-label="Video '+(i+1)+' van die stranddienste"></video></figure>';
+    }).join("");
+    document.getElementById("vsec").hidden=false;
+  }).catch(function(){});
   fetch("fotos/fotos.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(l){names=Array.isArray(l)?l:[];render()}).catch(function(){render()});
 })();
 </script>
