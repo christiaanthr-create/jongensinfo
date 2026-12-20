@@ -14,11 +14,11 @@
 <div class="wrap"><div class="gallery" id="gallery" aria-live="polite"></div>
 <div class="empty" id="empty" hidden><h2>Foto's kom binnekort</h2><p>Kom kyk weer gou, ons deel van die dae se foto's hier.</p></div></div>
 <section id="vsec" hidden><div class="wrap"><h2 class="vhead">Video's</h2><div class="videos" id="videos"></div></div></section>
-<dialog id="lb" aria-label="Foto"><img id="lb-img" alt=""><div class="lb-bar"><button type="button" id="lb-prev">Vorige</button><button type="button" id="lb-next">Volgende</button><button type="button" id="lb-close">Maak toe</button></div></dialog>
+<dialog id="lb" aria-label="Foto"><div class="pile" id="pile"></div><div class="lb-bar"><button type="button" id="lb-prev">Vorige</button><button type="button" id="lb-next">Volgende</button><button type="button" id="lb-close">Maak toe</button></div></dialog>
 </main>
 <script>
 (function(){
-  var g=document.getElementById("gallery"),empty=document.getElementById("empty"),lb=document.getElementById("lb"),lbi=document.getElementById("lb-img");
+  var g=document.getElementById("gallery"),empty=document.getElementById("empty"),lb=document.getElementById("lb");
   var names=[],cur=0,shown=0,demo=location.hash==="#demo";
   function cols(){var w=window.innerWidth;return w>=900?3:w>=560?2:1}
   window.addEventListener("resize",function(){if(!demo&&names.length&&cols()!==shown)render()});
@@ -40,32 +40,91 @@
     g.querySelectorAll("img").forEach(function(im){im.addEventListener("error",function(){if(im.src.indexOf("/.netlify/")>-1){im.src=im.dataset.o}})});
   }
   var warm={};
-  function preload(i){if(!names.length)return;var n=names[(i+names.length)%names.length];if(warm[n])return;warm[n]=new Image();warm[n].src=sized(n,1800)}
-  function show(i,dir){
-    cur=(i+names.length)%names.length;
-    if(dir&&lbi.animate&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))lbi.animate([{transform:"rotate("+(dir*24)+"deg) translateX("+(dir*40)+"px)",opacity:0,offset:0},{opacity:1,offset:.55},{transform:"none",opacity:1,offset:1}],{duration:420,easing:"cubic-bezier(.2,.8,.25,1)"});
-    lbi.onerror=function(){lbi.onerror=null;lbi.src=orig(names[cur])};
-    lbi.src=sized(names[cur],1800);lbi.alt="Foto "+(cur+1)+" van "+names.length;
+  function preload(i){if(!names.length)return;var n=names[(i+names.length)%names.length];if(warm[n])return;warm[n]=new Image();warm[n].src=sized(n,1600)}
+  var pile=document.getElementById("pile"),SZ=1600,busy=false;
+  var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function wrap(i){return (i+names.length)%names.length}
+  function pos(k,d,extra){
+    if(d===0)return "translate(-50%,-50%)"+(extra||"");
+    var r=((k*53+7)%11-5)*1.5,x=((k*29)%7-3)*5,y=((k*17)%5-2)*4+d*4;
+    return "translate(-50%,-50%) translate("+x+"px,"+y+"px) rotate("+r+"deg) scale("+(1-.03*d)+")";
+  }
+  function card(k,d){
+    var c=document.createElement("div");c.className="pcard";c.dataset.k=k;c.style.zIndex=10-d;
+    var im=new Image();im.draggable=false;im.alt="Foto "+(k+1)+" van "+names.length;im.src=sized(names[k],SZ);
+    im.onerror=function(){im.onerror=null;im.src=orig(names[k])};
+    c.appendChild(im);c.style.transform=pos(k,d);if(d>=3)c.style.opacity=".7";
+    return c;
+  }
+  function build(){
+    pile.innerHTML="";var n=Math.min(4,names.length);
+    for(var d=n-1;d>=0;d--)pile.appendChild(card(wrap(cur+d),d));
     preload(cur+1);preload(cur-1);preload(cur+2);preload(cur-2);
   }
+  function cards(){return Array.prototype.slice.call(pile.children).reverse()} /* [top, 2nd, ...] */
+  function settle(){busy=false;build()}
+  function fly(dir,from){ /* dir 1: top card leaves, next one rises */
+    if(busy||names.length<2)return;busy=true;
+    var cs=cards(),top=cs[0],W=window.innerWidth;
+    cur=wrap(cur+1);
+    if(calm){settle();return}
+    var k=+top.dataset.k;
+    top.style.transition="transform .38s cubic-bezier(.3,.6,.4,1),opacity .38s";
+    top.style.transform=pos(k,0,"")+" translate("+(-dir*W*.9)+"px,"+(from?from.y:-30)+"px) rotate("+(-dir*28)+"deg)";top.style.opacity="0";
+    cs.slice(1).forEach(function(c,i){c.style.transition="transform .38s ease-out,opacity .38s";c.style.transform=pos(+c.dataset.k,i,"");c.style.opacity=""});
+    if(cs.length>=4){var nk=wrap(cur+3),nc=card(nk,3);nc.style.opacity="0";nc.style.zIndex=6;pile.insertBefore(nc,pile.firstChild);requestAnimationFrame(function(){nc.style.transition="opacity .38s";nc.style.opacity=".7"})}
+    setTimeout(settle,400);
+  }
+  function back(){ /* previous photo flies in from the left onto the pile */
+    if(busy||names.length<2)return;busy=true;
+    var W=window.innerWidth,cs=cards();
+    cur=wrap(cur-1);
+    if(calm){settle();return}
+    var nc=card(cur,0);nc.style.zIndex=20;
+    nc.style.transform=pos(cur,0,"")+" translate("+(-W*.9)+"px,-30px) rotate(-28deg)";nc.style.opacity="0";
+    pile.appendChild(nc);
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      nc.style.transition="transform .38s cubic-bezier(.3,.6,.4,1),opacity .3s";nc.style.transform=pos(cur,0,"");nc.style.opacity="1";
+      cs.forEach(function(c,i){c.style.transition="transform .38s ease-out,opacity .38s";c.style.transform=pos(+c.dataset.k,i+1,"");if(i+1>=3)c.style.opacity=i+1>3?"0":".7"});
+    })});
+    setTimeout(settle,420);
+  }
+  function show(i){cur=wrap(i);build()}
+  function go(dir){dir>0?fly(1):back()}
   g.addEventListener("click",function(e){
     var b=e.target.closest("button[data-i]");if(!b)return;
     show(+b.dataset.i);if(lb.showModal)lb.showModal();else lb.setAttribute("open","");
   });
-  document.getElementById("lb-prev").onclick=function(){show(cur-1,-1)};
-  document.getElementById("lb-next").onclick=function(){show(cur+1,1)};
+  document.getElementById("lb-prev").onclick=function(){go(-1)};
+  document.getElementById("lb-next").onclick=function(){go(1)};
   document.getElementById("lb-close").onclick=function(){lb.close()};
   lb.addEventListener("click",function(e){if(e.target===lb)lb.close()});
-  document.addEventListener("keydown",function(e){if(!lb.open)return;if(e.key==="ArrowLeft")show(cur-1,-1);if(e.key==="ArrowRight")show(cur+1,1)});
-  var sx=null,sy=0,dx=0;
-  lbi.addEventListener("pointerdown",function(e){sx=e.clientX;sy=e.clientY;dx=0;lbi.style.transition="none";try{lbi.setPointerCapture(e.pointerId)}catch(_){}});
-  lbi.addEventListener("pointermove",function(e){if(sx===null)return;dx=e.clientX-sx;if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(e.clientY-sy))lbi.style.transform="rotate("+(dx/12)+"deg) translateX("+(dx/3)+"px)"});
-  function endSwipe(e){
-    if(sx===null)return;var d=dx;sx=null;
-    lbi.style.transition="transform .2s ease-out";lbi.style.transform="";
-    if(Math.abs(d)>50&&names.length>1)show(cur+(d<0?1:-1),d<0?1:-1);
+  document.addEventListener("keydown",function(e){if(!lb.open)return;if(e.key==="ArrowLeft")go(-1);if(e.key==="ArrowRight")go(1)});
+  var sx=null,sy=0,dx=0,dy=0,topc=null;
+  pile.addEventListener("pointerdown",function(e){
+    if(busy)return;sx=e.clientX;sy=e.clientY;dx=dy=0;topc=cards()[0];
+    if(topc)topc.style.transition="none";
+    try{pile.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  pile.addEventListener("pointermove",function(e){
+    if(sx===null||!topc)return;dx=e.clientX-sx;dy=e.clientY-sy;
+    if(Math.abs(dx)>6)topc.style.transform="translate(-50%,-50%) translate("+dx+"px,"+(dy*.4)+"px) rotate("+(dx/14)+"deg)";
+  });
+  function endSwipe(){
+    if(sx===null)return;var d=dx,t=topc;sx=null;topc=null;
+    if(!t)return;
+    if(Math.abs(d)>70&&names.length>1){
+      if(d<0){ /* swipe left: this card leaves */
+        busy=false;
+        t.style.transition="none";
+        fly(1,{y:dy*.4});
+      }else{ /* swipe right: put it back, bring previous in */
+        t.style.transition="transform .2s ease-out";t.style.transform=pos(+t.dataset.k,0,"");
+        back();
+      }
+    }else{t.style.transition="transform .25s ease-out";t.style.transform=pos(+t.dataset.k,0,"")}
   }
-  lbi.addEventListener("pointerup",endSwipe);lbi.addEventListener("pointercancel",endSwipe);
+  pile.addEventListener("pointerup",endSwipe);pile.addEventListener("pointercancel",endSwipe);
   fetch("fotos/videos.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(l){
     if(!Array.isArray(l)||!l.length)return;
     document.getElementById("videos").innerHTML=l.map(function(n,i){
