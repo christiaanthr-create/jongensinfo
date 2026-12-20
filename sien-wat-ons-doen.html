@@ -39,11 +39,14 @@
     shown=c;
     g.querySelectorAll("img").forEach(function(im){im.addEventListener("error",function(){if(im.src.indexOf("/.netlify/")>-1){im.src=im.dataset.o}})});
   }
+  var warm={};
+  function preload(i){if(!names.length)return;var n=names[(i+names.length)%names.length];if(warm[n])return;warm[n]=new Image();warm[n].src=sized(n,1800)}
   function show(i,dir){
     cur=(i+names.length)%names.length;
     if(dir&&lbi.animate&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))lbi.animate([{transform:"rotate("+(dir*24)+"deg) translateX("+(dir*40)+"px)",opacity:0,offset:0},{opacity:1,offset:.55},{transform:"none",opacity:1,offset:1}],{duration:420,easing:"cubic-bezier(.2,.8,.25,1)"});
     lbi.onerror=function(){lbi.onerror=null;lbi.src=orig(names[cur])};
     lbi.src=sized(names[cur],1800);lbi.alt="Foto "+(cur+1)+" van "+names.length;
+    preload(cur+1);preload(cur-1);preload(cur+2);preload(cur-2);
   }
   g.addEventListener("click",function(e){
     var b=e.target.closest("button[data-i]");if(!b)return;
