@@ -101,7 +101,7 @@
   lb.addEventListener("click",function(e){if(e.target===lb)lb.close()});
   document.addEventListener("keydown",function(e){if(!lb.open)return;if(e.key==="ArrowLeft")go(-1);if(e.key==="ArrowRight")go(1)});
   var sx=null,sy=0,dx=0,dy=0,topc=null;
-  var Z=1,tx=0,ty=0,ptrs={},pinch0=0,pz0=1,lastTap=0,moved=false;
+  var ox=0,oy=0,Z=1,tx=0,ty=0,ptrs={},pinch0=0,pz0=1,lastTap=0,moved=false;
   function resetZoom(){Z=1;tx=ty=0}
   function applyZoom(smooth){
     var t=cards()[0];if(!t)return;
@@ -125,7 +125,7 @@
     try{pile.setPointerCapture(e.pointerId)}catch(_){}
     var n=Object.keys(ptrs).length;
     if(n===2){pinch0=dist();pz0=Z;sx=null;topc=null;var t=cards()[0];if(t&&Z<=1.02){t.style.transition="none";t.style.transform=pos(+t.dataset.k,0,"")}return}
-    sx=e.clientX;sy=e.clientY;dx=dy=0;moved=false;topc=cards()[0];
+    sx=e.clientX;sy=e.clientY;ox=e.clientX;oy=e.clientY;dx=dy=0;moved=false;topc=cards()[0];
     if(topc)topc.style.transition="none";
   });
   pile.addEventListener("pointermove",function(e){
@@ -133,9 +133,9 @@
     var n=Object.keys(ptrs).length;
     if(n>=2){p.x=e.clientX;p.y=e.clientY;if(pinch0>0){setZoom(pz0*dist()/pinch0);applyZoom(false)}return}
     var mx=e.clientX-p.x,my=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
-    if(Z>1.02){tx+=mx;ty+=my;clampPan();applyZoom(false);moved=true;return}
+    if(Math.hypot(e.clientX-ox,e.clientY-oy)>10)moved=true;
+    if(Z>1.02){tx+=mx;ty+=my;clampPan();applyZoom(false);return}
     if(sx===null||!topc)return;dx=e.clientX-sx;dy=e.clientY-sy;
-    if(Math.abs(dx)>6||Math.abs(dy)>6)moved=true;
     if(Math.abs(dx)>6)topc.style.transform="translate(-50%,-50%) translate("+dx+"px,"+(dy*.4)+"px) rotate("+(dx/14)+"deg)";
   });
   function endSwipe(e){
@@ -144,7 +144,7 @@
     if(left===1){pinch0=0;var k=Object.keys(ptrs)[0];return}
     if(left>0||!had)return;
     pinch0=0;
-    if(Z>1.02){if(!moved){var now=Date.now();if(now-lastTap<320){resetZoom();applyZoom(true)}lastTap=now}return}
+    if(Z>1.02){if(!moved){var now=Date.now();if(now-lastTap<400){resetZoom();applyZoom(true);lastTap=0}else lastTap=now}return}
     var d=dx,t=topc;sx=null;topc=null;
     if(!t){applyZoom(true);return}
     if(!moved){ /* a tap: double tap zooms in */
