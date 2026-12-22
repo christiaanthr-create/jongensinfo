@@ -13,6 +13,6 @@ Drop videos in this same folder. They show in a "Video's" section under the phot
 - GitHub only accepts files up to 100 MB each. For long videos, shorten or compress them first.
 
 BIEDEKS (HANDWRITING TEXT ON A PHOTO)
-Put #(your text) anywhere in the file name and the text shows on the photo in handwriting, e.g.
-  strand-sonsondergang #(Wat 'n aand!).jpg
+Put @(your text) anywhere (#(your text) also works on the page, but GitHub/Netlify builds can fail on a # in a file name, so use @) in the file name and the text shows on the photo in handwriting, e.g.
+  strand-sonsondergang @(Wat 'n aand!).jpg
 The text between the brackets is what shows. Do not use ) inside the text. Works on photos, in the small grid and the big view.

@@ -37,7 +37,7 @@
   }
   function cols(){var w=window.innerWidth;return w>=900?3:w>=560?2:1}
   window.addEventListener("resize",function(){if(!demo&&names.length&&cols()!==shown)render()});
-  function capOf(n){var m=n.match(/#\(([^)]*)\)/);return m?m[1].trim():""}
+  function capOf(n){var m=n.match(/[#@]\(([^)]*)\)/);return m?m[1].trim():""}
   function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
   function capHtml(n){var t=capOf(n);return t?'<span class="cap">'+esc(t)+'</span>':""}
   function orig(n){return "fotos/"+encodeURIComponent(n)}
