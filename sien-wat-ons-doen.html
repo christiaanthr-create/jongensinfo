@@ -174,6 +174,11 @@
     if(left===1){pinch0=0;var k=Object.keys(ptrs)[0];return}
     if(left>0||!had)return;
     pinch0=0;
+    if(e.type==="pointerup"&&!moved&&!busy){ /* tap outside the photo = close */
+      var t0=cards()[0];
+      if(t0){var r=t0.getBoundingClientRect();
+        if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){sx=null;topc=null;lb.close();return}}
+    }
     if(Z>1.02){if(!moved){var now=Date.now();if(now-lastTap<400){resetZoom();applyZoom(true);lastTap=0}else lastTap=now}return}
     var d=dx,t=topc;sx=null;topc=null;
     if(!t){applyZoom(true);return}
