@@ -135,3 +135,20 @@ dialog#lb::backdrop{background:rgba(8,43,68,.92)}
 .cap{position:absolute;left:50%;bottom:10px;transform:translateX(-50%) rotate(-3deg);max-width:92%;text-align:center;font:700 1.7rem/1.05 "Caveat","Segoe Script","Bradley Hand","Comic Sans MS",cursive;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.55);pointer-events:none;white-space:normal;overflow-wrap:anywhere}
 .pcard .cap{bottom:22px;font-size:2.1rem}
 .gallery button .cap{line-height:1.05}
+
+/* Loading: sea shimmer placeholder, photos fade in, captions and magnets appear after the photo */
+@keyframes shim{from{background-position:120% 0}to{background-position:-120% 0}}
+.gallery figure:not(.ready) button{min-height:260px;background:linear-gradient(110deg,#c4e3ea 30%,#e9f6f7 45%,#c4e3ea 60%);background-size:220% 100%;animation:shim 1.5s linear infinite}
+.gallery img{opacity:0;transform:scale(1.07);transition:opacity .8s ease var(--d,0ms),transform 1.1s ease var(--d,0ms)}
+.gallery figure.ready img{opacity:1;transform:none}
+.gallery figure.ready button:hover img{transform:scale(1.04);transition-delay:0ms}
+.gallery .cap{opacity:0;bottom:2px;transition:opacity .7s ease .45s,bottom .7s ease .45s}
+.gallery figure.ready .cap{opacity:1;bottom:10px}
+.magnet{scale:.3;opacity:0;transition:opacity .35s ease .6s,scale .6s cubic-bezier(.3,1.7,.5,1) .6s}
+.gallery figure.ready .magnet{scale:1;opacity:1}
+.pcard:not(.ready){min-width:min(70vw,320px);min-height:220px;background:linear-gradient(110deg,#c4e3ea 30%,#e9f6f7 45%,#c4e3ea 60%);background-size:220% 100%;animation:shim 1.5s linear infinite}
+.pcard img{opacity:0;transition:opacity .6s ease}
+.pcard.ready img{opacity:1}
+.pcard .cap{opacity:0;transition:opacity .6s ease .35s}
+.pcard.ready .cap{opacity:1}
+@media (prefers-reduced-motion:reduce){.gallery img,.gallery .cap,.magnet,.pcard img{transition:none}.gallery figure:not(.ready) button,.pcard:not(.ready){animation:none}}

@@ -55,7 +55,13 @@
     });
     g.innerHTML=parts.map(function(h){return '<div class="gcol">'+h+'</div>'}).join("");
     shown=c;
-    g.querySelectorAll("img").forEach(function(im){im.addEventListener("error",function(){if(im.src.indexOf("/.netlify/")>-1){im.src=im.dataset.o}})});
+    g.querySelectorAll("figure").forEach(function(f,n){
+      var im=f.querySelector("img");f.style.setProperty("--d",((n%6)*80)+"ms");
+      function ok(){f.classList.add("ready")}
+      im.addEventListener("load",ok);
+      im.addEventListener("error",function(){if(im.src.indexOf("/.netlify/")>-1){im.src=im.dataset.o}else ok()});
+      if(im.complete&&im.naturalWidth)ok();
+    });
   }
   var warm={};
   function preload(i){if(!names.length)return;var n=names[(i+names.length)%names.length];if(warm[n])return;warm[n]=new Image();warm[n].src=sized(n,1600)}
@@ -70,7 +76,9 @@
   function card(k,d){
     var c=document.createElement("div");c.className="pcard";c.dataset.k=k;c.style.zIndex=10-d;
     var im=new Image();im.draggable=false;im.alt="Foto "+(k+1)+" van "+names.length;im.src=sized(names[k],SZ);
+    im.onload=function(){c.classList.add("ready")};
     im.onerror=function(){im.onerror=null;im.src=orig(names[k])};
+    if(im.complete&&im.naturalWidth)c.classList.add("ready");
     c.appendChild(im);if(capOf(names[k])){var sp=document.createElement("span");sp.className="cap";sp.textContent=capOf(names[k]);c.appendChild(sp)}c.style.transform=pos(k,d);if(d>=3)c.style.opacity=".7";
     return c;
   }
