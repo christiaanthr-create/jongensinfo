@@ -4,7 +4,7 @@
 <meta name="claude:search" content="Fotogalery van Jongensfontein Stranddienste 2026 in kollasiestyl. Foto's van die aktiwiteite aan die strand word outomaties gelaai uit die fotos-vouer. Klik op 'n foto om dit groot te sien.">
 <meta name="description" content="Fotogalery van Jongensfontein Stranddienste 2026 in kollasiestyl. Foto's van die aktiwiteite aan die strand word outomaties gelaai uit die fotos-vouer. Klik op 'n foto om dit groot te sien.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Nunito+Sans:wght@400;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"></head><body>
 <header class="site"><div class="wrap"><a class="brand" href="index.html">Jongensfontein <span>Stranddienste</span></a>
 <nav aria-label="Hoofkieslys"><a href="index.html">Tuis</a><a href="programme.html">Program 2026</a><a href="sien-wat-ons-doen.html" aria-current="page">Sien Wat Ons Doen</a></nav></div></header>
@@ -37,6 +37,9 @@
   }
   function cols(){var w=window.innerWidth;return w>=900?3:w>=560?2:1}
   window.addEventListener("resize",function(){if(!demo&&names.length&&cols()!==shown)render()});
+  function capOf(n){var m=n.match(/#\(([^)]*)\)/);return m?m[1].trim():""}
+  function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+  function capHtml(n){var t=capOf(n);return t?'<span class="cap">'+esc(t)+'</span>':""}
   function orig(n){return "fotos/"+encodeURIComponent(n)}
   function sized(n,w){return "/.netlify/images?url="+encodeURIComponent("/"+orig(n))+"&w="+w}
   function render(){
@@ -48,7 +51,7 @@
     if(!names.length){empty.hidden=false;return}
     var c=cols(),parts=[];for(var k=0;k<c;k++)parts.push("");
     names.forEach(function(n,i){
-      parts[i%c]+='<figure>'+magnet(i)+'<button type="button" data-i="'+i+'" aria-label="Maak foto '+(i+1)+' groot"><img src="'+sized(n,800)+'" data-o="'+orig(n)+'" alt="Foto '+(i+1)+' van die stranddienste" '+(i>8?'loading="lazy" ':'')+'decoding="async"></button></figure>';
+      parts[i%c]+='<figure>'+magnet(i)+'<button type="button" data-i="'+i+'" aria-label="Maak foto '+(i+1)+' groot"><img src="'+sized(n,800)+'" data-o="'+orig(n)+'" alt="Foto '+(i+1)+' van die stranddienste" '+(i>8?'loading="lazy" ':'')+'decoding="async">'+capHtml(n)+'</button></figure>';
     });
     g.innerHTML=parts.map(function(h){return '<div class="gcol">'+h+'</div>'}).join("");
     shown=c;
@@ -68,7 +71,7 @@
     var c=document.createElement("div");c.className="pcard";c.dataset.k=k;c.style.zIndex=10-d;
     var im=new Image();im.draggable=false;im.alt="Foto "+(k+1)+" van "+names.length;im.src=sized(names[k],SZ);
     im.onerror=function(){im.onerror=null;im.src=orig(names[k])};
-    c.appendChild(im);c.style.transform=pos(k,d);if(d>=3)c.style.opacity=".7";
+    c.appendChild(im);if(capOf(names[k])){var sp=document.createElement("span");sp.className="cap";sp.textContent=capOf(names[k]);c.appendChild(sp)}c.style.transform=pos(k,d);if(d>=3)c.style.opacity=".7";
     return c;
   }
   function build(){

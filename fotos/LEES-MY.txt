@@ -11,3 +11,8 @@ VIDEOS
 Drop videos in this same folder. They show in a "Video's" section under the photos, newest first.
 - Use .mp4 (best), .webm, .mov or .m4v. MP4 plays on every phone and computer; some .mov files from iPhones will not play in every browser.
 - GitHub only accepts files up to 100 MB each. For long videos, shorten or compress them first.
+
+BIEDEKS (HANDWRITING TEXT ON A PHOTO)
+Put #(your text) anywhere in the file name and the text shows on the photo in handwriting, e.g.
+  strand-sonsondergang #(Wat 'n aand!).jpg
+The text between the brackets is what shows. Do not use ) inside the text. Works on photos, in the small grid and the big view.
