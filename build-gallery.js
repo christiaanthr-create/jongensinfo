@@ -25,7 +25,7 @@ function nameCmp(a, b) {
 }
 
 function git(args) {
-  return execFileSync("git", args, { cwd: __dirname, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  return execFileSync("git", args, { cwd: __dirname, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 20000 });
 }
 // Netlify may give a shallow clone; try to get the full history so upload dates are right.
 try {
@@ -43,7 +43,9 @@ function uploaded(name) {
 }
 function sortNewest(list) {
   const up = {};
-  list.forEach((n) => (up[n] = uploaded(n)));
+  list.forEach((n) => {
+    try { up[n] = uploaded(n); } catch (e) { up[n] = 0; }
+  });
   // newest upload first; same upload -> name order, newest name first
   return list.sort((a, b) => up[b] - up[a] || nameCmp(b, a));
 }
